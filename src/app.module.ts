@@ -5,6 +5,7 @@ import { SeedService } from './database/seed';
 import { Task, TaskSchema } from './tasks/schemas/task.schema';
 import { User, UserSchema } from './users/schemas/user.schema';
 import { UsersModule } from './users/users.module';
+import { TasksModule } from './tasks/tasks.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { UsersModule } from './users/users.module';
       { name: Task.name, schema: TaskSchema },
     ]),
     UsersModule,
+    TasksModule,
   ],
   providers: [SeedService],
 })
