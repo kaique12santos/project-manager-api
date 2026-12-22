@@ -1,11 +1,6 @@
 # project-manager-api
 Desafio 1 - Estagio FellowShip
 
-Aqui está o **`README.md`** pronto para colar na raiz do repositório. Ele já reflete exatamente o que você implementou (Node 24, MongoDB 7, seed automático de 8 usuários e 10 tarefas, arquitetura em camadas, todas as rotas e a collection do Postman):
-
-```markdown
-# Project Manager API
-
 API REST desenvolvida em **NestJS** e **MongoDB** para gerenciamento de projetos no formato Kanban, contemplando cadastro de membros, ciclo de vida de tarefas e ações específicas do quadro (movimentação de coluna, atualização de progresso e gestão de participantes).
 
 O ambiente é totalmente conteinerizado via **Docker Compose** com *seed* automático na primeira inicialização, permitindo avaliação imediata sem configuração manual de banco de dados.
