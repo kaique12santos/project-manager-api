@@ -1,0 +1,1349 @@
+{
+  "info": {
+    "_postman_id": "ed038c74-b0d4-41d7-8262-b6dacf5c7fae",
+    "name": "project-manager-api",
+    "description": "# Roteiro de Testes - Project Manager API\n\n27 cenários (34 requisições) gerado pelo Gemini para agilizar o processo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "43581186"
+  },
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "C01 Listar usuários do seed → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const users = pm.response.json();",
+                  "pm.test('Array com 8 usuários', () => pm.expect(users).to.be.an('array').with.lengthOf(8));",
+                  "pm.test('Todos têm _id, createdAt e updatedAt', () => users.forEach(u => pm.expect(u).to.include.all.keys('_id', 'createdAt', 'updatedAt')));",
+                  "// Guarda IDs do seed e os campos sociais usados pela API",
+                  "pm.collectionVariables.set('seedUserId1', users[0]._id);",
+                  "pm.collectionVariables.set('seedUserId2', users[1]._id);",
+                  "const conhecidos = ['_id', 'id', '__v', 'firstName', 'lastName', 'email', 'jobTitle', 'avatarURL', 'createdAt', 'updatedAt'];",
+                  "const extras = {};",
+                  "users.forEach(u => Object.keys(u).forEach(k => { if (!conhecidos.includes(k) && u[k] && !(k in extras)) extras[k] = u[k]; }));",
+                  "pm.collectionVariables.set('userExtras', Object.keys(extras).map(k => JSON.stringify(k) + ': ' + JSON.stringify(extras[k]) + ',').join(' '));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C02 Criar usuário completo → 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('emailCompleto', 'teste.completo.' + Date.now() + '@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const u = pm.response.json();",
+                  "const enviado = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+                  "pm.collectionVariables.set('userId', u._id);",
+                  "pm.collectionVariables.set('userSnapshot', JSON.stringify(u));",
+                  "pm.test('Retorna _id', () => pm.expect(u._id).to.match(/^[a-f0-9]{24}$/));",
+                  "pm.test('Retorna todos os campos enviados', () => Object.keys(enviado).forEach(k => pm.expect(u[k], k).to.eql(enviado[k])));",
+                  "pm.test('Payload incluiu campos sociais', () => pm.expect(pm.collectionVariables.get('userExtras')).to.not.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  {{userExtras}}\n  \"firstName\": \"Teste\",\n  \"lastName\": \"Completo\",\n  \"email\": \"{{emailCompleto}}\",\n  \"jobTitle\": \"Dev\",\n  \"avatarURL\": \"https://i.pravatar.cc/150?img=12\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "{{userExtras}} recebe os campos sociais encontrados nos usuários do seed (cenário 1)."
+          },
+          "response": []
+        },
+        {
+          "name": "C03 Criar usuário mínimo → 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('emailMinimo', 'teste.minimo.' + Date.now() + '@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const u = pm.response.json();",
+                  "pm.test('Cadastro criado sem os campos opcionais', () => {",
+                  "  pm.expect(u._id).to.match(/^[a-f0-9]{24}$/);",
+                  "  pm.expect(u.firstName).to.eql('Teste');",
+                  "  pm.expect(u.lastName).to.eql('Minimo');",
+                  "  pm.expect(u.email).to.eql(pm.collectionVariables.get('emailMinimo'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Teste\",\n  \"lastName\": \"Minimo\",\n  \"email\": \"{{emailMinimo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C04 Buscar usuário específico → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Dados idênticos aos do usuário criado no C02', () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.collectionVariables.get('userSnapshot'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C05 Atualizar usuário parcialmente → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const u = pm.response.json();",
+                  "const antes = JSON.parse(pm.collectionVariables.get('userSnapshot'));",
+                  "pm.test('Campos enviados foram atualizados', () => {",
+                  "  pm.expect(u.jobTitle).to.eql('Senior Dev');",
+                  "  pm.expect(u.avatarURL).to.eql('https://i.pravatar.cc/150?img=30');",
+                  "});",
+                  "pm.test('Demais campos não mudaram', () => Object.keys(antes).filter(k => !['jobTitle', 'avatarURL', 'updatedAt', '__v'].includes(k)).forEach(k => pm.expect(u[k], k).to.eql(antes[k])));",
+                  "pm.test('updatedAt foi atualizado', () => pm.expect(new Date(u.updatedAt).getTime()).to.be.above(new Date(antes.updatedAt).getTime()));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobTitle\": \"Senior Dev\",\n  \"avatarURL\": \"https://i.pravatar.cc/150?img=30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Caminho feliz: cadastro, listagem, consulta individual e atualização parcial."
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "C06 Listar tarefas do seed → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tasks = pm.response.json();",
+                  "pm.test('Array com 10 tarefas', () => pm.expect(tasks).to.be.an('array').with.lengthOf(10));",
+                  "pm.test('createdBy populado', () => tasks.forEach(t => pm.expect(t.createdBy).to.be.an('object').that.includes.keys('_id', 'email')));",
+                  "pm.test('participants populados', () => {",
+                  "  pm.expect(tasks.some(t => t.participants.length > 0), 'alguma tarefa com participantes').to.be.true;",
+                  "  tasks.forEach(t => t.participants.forEach(p => pm.expect(p).to.be.an('object').that.includes.keys('_id', 'email')));",
+                  "});",
+                  "// Guarda campos da tarefa não citados no roteiro (ex.: descrição) para montar payloads válidos",
+                  "const conhecidos = ['_id', 'id', '__v', 'title', 'status', 'priority', 'progress', 'createdBy', 'participants', 'startDate', 'endDate', 'createdAt', 'updatedAt'];",
+                  "const extras = {};",
+                  "tasks.forEach(t => Object.keys(t).forEach(k => { if (!conhecidos.includes(k) && t[k] && !(k in extras)) extras[k] = t[k]; }));",
+                  "pm.collectionVariables.set('taskExtras', Object.keys(extras).map(k => JSON.stringify(k) + ': ' + JSON.stringify(extras[k]) + ',').join(' '));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C07 Criar tarefa completa → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.json();",
+                  "pm.collectionVariables.set('taskId', t._id);",
+                  "pm.collectionVariables.set('taskSnapshot', JSON.stringify(t));",
+                  "pm.test('Valores enviados foram salvos', () => {",
+                  "  pm.expect(t.title).to.eql('Tarefa completa de teste');",
+                  "  pm.expect(t.status).to.eql('To Do');",
+                  "  pm.expect(t.priority).to.eql('Low');",
+                  "  pm.expect(t.progress).to.eql(25);",
+                  "  pm.expect(new Date(t.startDate).toISOString().slice(0, 10)).to.eql('2026-12-21');",
+                  "  pm.expect(new Date(t.endDate).toISOString().slice(0, 10)).to.eql('2026-12-30');",
+                  "});",
+                  "pm.test('createdBy populado', () => pm.expect(t.createdBy).to.be.an('object').that.has.property('_id', pm.collectionVariables.get('userId')));",
+                  "pm.test('participants populados', () => {",
+                  "  pm.expect(t.participants).to.have.lengthOf(1);",
+                  "  pm.expect(t.participants[0]).to.be.an('object').that.has.property('_id', pm.collectionVariables.get('userId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  {{taskExtras}}\n  \"title\": \"Tarefa completa de teste\",\n  \"status\": \"To Do\",\n  \"priority\": \"Low\",\n  \"progress\": 25,\n  \"createdBy\": \"{{userId}}\",\n  \"participants\": [\"{{userId}}\"],\n  \"startDate\": \"2026-12-21\",\n  \"endDate\": \"2026-12-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks"
+              ]
+            },
+            "description": "{{taskExtras}} recebe campos da tarefa não citados no roteiro, copiados do seed (cenário 6)."
+          },
+          "response": []
+        },
+        {
+          "name": "C08 Criar tarefa com defaults → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.json();",
+                  "pm.collectionVariables.set('defaultTaskId', t._id);",
+                  "pm.test('status padrão To Do', () => pm.expect(t.status).to.eql('To Do'));",
+                  "pm.test('priority padrão Mid', () => pm.expect(t.priority).to.eql('Mid'));",
+                  "pm.test('progress padrão 0', () => pm.expect(t.progress).to.eql(0));",
+                  "pm.test('participants padrão []', () => pm.expect(t.participants).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  {{taskExtras}}\n  \"title\": \"Tarefa com defaults\",\n  \"createdBy\": \"{{userId}}\",\n  \"startDate\": \"2026-12-21\",\n  \"endDate\": \"2026-12-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks"
+              ]
+            },
+            "description": "Esta tarefa também é usada nos cenários de erro, porque a do C07 é removida no C14."
+          },
+          "response": []
+        },
+        {
+          "name": "C09 Buscar tarefa específica → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.json();",
+                  "pm.test('É a tarefa criada no C07', () => pm.expect(t._id).to.eql(pm.collectionVariables.get('taskId')));",
+                  "pm.test('createdBy e participants populados', () => {",
+                  "  pm.expect(t.createdBy).to.be.an('object').that.includes.keys('_id', 'email');",
+                  "  pm.expect(t.participants).to.have.lengthOf(1);",
+                  "  pm.expect(t.participants[0]).to.be.an('object').that.includes.keys('_id', 'email');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C10 Atualizar dados gerais → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.json();",
+                  "const antes = JSON.parse(pm.collectionVariables.get('taskSnapshot'));",
+                  "pm.test('title e priority atualizados', () => {",
+                  "  pm.expect(t.title).to.eql('Novo título');",
+                  "  pm.expect(t.priority).to.eql('High');",
+                  "});",
+                  "pm.test('Demais valores intactos', () => Object.keys(antes).filter(k => !['title', 'priority', 'updatedAt', '__v'].includes(k)).forEach(k => pm.expect(t[k], k).to.eql(antes[k])));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Novo título\",\n  \"priority\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C11a Mover para In Progress → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.json();",
+                  "pm.test('status = In Progress', () => pm.expect(t.status).to.eql('In Progress'));",
+                  "pm.test('progress continua 25', () => pm.expect(t.progress).to.eql(25));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"In Progress\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskId}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C11b Mover para Done → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.json();",
+                  "pm.test('status = Done', () => pm.expect(t.status).to.eql('Done'));",
+                  "pm.test('progress continua 25', () => pm.expect(t.progress).to.eql(25));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"Done\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskId}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C12a Progresso 0 → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('progress = 0', () => pm.expect(pm.response.json().progress).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"progress\": 0 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskId}}",
+                "progress"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C12b Progresso 50 → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('progress = 50', () => pm.expect(pm.response.json().progress).to.eql(50));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"progress\": 50 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskId}}",
+                "progress"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C12c Progresso 100 → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('progress = 100', () => pm.expect(pm.response.json().progress).to.eql(100));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"progress\": 100 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskId}}",
+                "progress"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C13 Associar participantes → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const p = pm.response.json().participants;",
+                  "pm.test('Lista substituída e sem ID duplicado', () => pm.expect(p.map(x => x._id)).to.have.members([pm.collectionVariables.get('seedUserId1'), pm.collectionVariables.get('seedUserId2')]));",
+                  "pm.test('Participantes populados', () => p.forEach(x => pm.expect(x).to.be.an('object').that.includes.keys('_id', 'email')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"participants\": [\"{{seedUserId1}}\", \"{{seedUserId2}}\", \"{{seedUserId1}}\"] }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/participants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskId}}",
+                "participants"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C14a Remover tarefa → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Retorna mensagem de sucesso', () => pm.expect(pm.response.json().message).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C14b Buscar tarefa removida → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{taskId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Caminho feliz e ações do Kanban."
+    },
+    {
+      "name": "Error Scenarios",
+      "item": [
+        {
+          "name": "C15 E-mail duplicado → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john.doe@projectmanager.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C16 E-mail inválido e campo ausente → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"\",\n  \"email\": \"nao-e-email\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C17 Campo extra não permitido → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"A\",\n  \"lastName\": \"B\",\n  \"email\": \"a@b.com\",\n  \"isAdmin\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C18a ObjectId malformado em users → 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "123"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C18b ObjectId malformado em tasks → 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "abc"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C19 Recurso inexistente → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/650000000000000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "650000000000000000000000"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C20 Tarefa sem createdBy → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  {{taskExtras}}\n  \"title\": \"Tarefa sem createdBy\",\n  \"startDate\": \"2026-12-21\",\n  \"endDate\": \"2026-12-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C21 Tarefa com createdBy inexistente → 404",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  {{taskExtras}}\n  \"title\": \"Tarefa com createdBy inexistente\",\n  \"createdBy\": \"650000000000000000000000\",\n  \"startDate\": \"2026-12-21\",\n  \"endDate\": \"2026-12-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C22a Status Blocked → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"Blocked\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{defaultTaskId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{defaultTaskId}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C22b Status to do minúsculo → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"to do\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{defaultTaskId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{defaultTaskId}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C23a Progresso -1 → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"progress\": -1 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{defaultTaskId}}/progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{defaultTaskId}}",
+                "progress"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C23b Progresso 101 → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"progress\": 101 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{defaultTaskId}}/progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{defaultTaskId}}",
+                "progress"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C24 endDate anterior à startDate na criação → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  {{taskExtras}}\n  \"title\": \"Tarefa com datas invertidas\",\n  \"createdBy\": \"{{userId}}\",\n  \"startDate\": \"2026-12-25\",\n  \"endDate\": \"2026-12-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C25 endDate anterior à startDate no PATCH → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"endDate\": \"2026-12-10\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{defaultTaskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{defaultTaskId}}"
+              ]
+            },
+            "description": "A startDate salva na tarefa do C08 é 2026-12-21."
+          },
+          "response": []
+        },
+        {
+          "name": "C26 Participante inexistente → 404",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"participants\": [\"650000000000000000000000\"] }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{defaultTaskId}}/participants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{defaultTaskId}}",
+                "participants"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "C27 Trocar createdBy no PATCH → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"createdBy\": \"{{seedUserId2}}\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{defaultTaskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{defaultTaskId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Regras de negócio e validações."
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Validação comum: compara o status com o esperado no nome da requisição",
+          "const esperado = pm.info.requestName.match(/→ (\\d{3})/);",
+          "if (esperado) {",
+          "  let detalhe = '';",
+          "  try {",
+          "    const b = pm.response.json();",
+          "    if (Array.isArray(b)) detalhe = ' | array com ' + b.length + ' itens';",
+          "    else if (b && b.message) detalhe = ' | ' + [].concat(b.message).join('; ');",
+          "  } catch (e) {}",
+          "  pm.test('Status esperado ' + esperado[1] + ' | recebido ' + pm.response.code + detalhe, () => {",
+          "    pm.expect(pm.response.code).to.eql(Number(esperado[1]));",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "seedUserId1",
+      "value": ""
+    },
+    {
+      "key": "seedUserId2",
+      "value": ""
+    },
+    {
+      "key": "userExtras",
+      "value": ""
+    },
+    {
+      "key": "taskExtras",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "userSnapshot",
+      "value": ""
+    },
+    {
+      "key": "taskId",
+      "value": ""
+    },
+    {
+      "key": "taskSnapshot",
+      "value": ""
+    },
+    {
+      "key": "defaultTaskId",
+      "value": ""
+    },
+    {
+      "key": "emailCompleto",
+      "value": ""
+    },
+    {
+      "key": "emailMinimo",
+      "value": ""
+    }
+  ]
+}
