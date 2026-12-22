@@ -88,7 +88,7 @@ O projeto inclui um arquivo `.env.example` como referência:
 
 ```env
 PORT=3000
-MONGO_URI=mongodb://mongo:27017/project-manager
+MONGO_URI=mongodb://localhost:27017/project-manager
 ```
 
 ---
