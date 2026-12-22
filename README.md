@@ -51,6 +51,7 @@ src/
 docs/
 └── project-manager-api.postman_collection.json
 ```
+## Diagrama geral do backend do desafio 1 (Rascunho geral e de ideias futuras)
 ![Arquitetura](docs/Diagrama_geral.png)
 ---
 
@@ -149,4 +150,3 @@ A coleção de testes está em `docs/project-manager-api.postman_collection.json
 3. Execute a coleção inteira na ordem usando o **Collection Runner** (a variável `baseUrl` já aponta para `http://localhost:3000`).
 
 > **Nota:** A bateria cria 2 usuários e 1 tarefa que permanecem no banco. Para rodar a coleção novamente com todas as asserções de contagem (`C01` e `C06`) passando, resete o volume do Docker antes da nova execução.
-```
