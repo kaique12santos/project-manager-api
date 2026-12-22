@@ -4,6 +4,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { SeedService } from './database/seed';
 import { Task, TaskSchema } from './tasks/schemas/task.schema';
 import { User, UserSchema } from './users/schemas/user.schema';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { User, UserSchema } from './users/schemas/user.schema';
       { name: User.name, schema: UserSchema },
       { name: Task.name, schema: TaskSchema },
     ]),
+    UsersModule,
   ],
   providers: [SeedService],
 })
