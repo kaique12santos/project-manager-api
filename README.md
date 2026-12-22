@@ -137,7 +137,7 @@ MONGO_URI=mongodb://localhost:27017/project-manager
 ---
 
 ## Testes Automatizados via Postman
-
+#### Extra para validar o desafio antes de entregar transformado em doc para manter consistencia 
 A coleção de testes está em `docs/project-manager-api.postman_collection.json` e cobre **27 cenários (34 requisições e 68 asserções)** organizados em três pastas:
 
 - **`Users`:** listagem do seed, criação completa, criação mínima, busca individual e atualização parcial.
